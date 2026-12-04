@@ -51,6 +51,16 @@ else:
         with st.expander("Ver tabla de eventos"):
             st.dataframe(datos[["minuto_evento","tipo_evento","nombre_jugador","seleccion_evento"]].sort_values("minuto_evento"),hide_index=True,use_container_width=True)
 
+print("AQUÍ")
+# columnas de cada tabla
+st.write(partidos.columns.tolist())
+st.write(eventos.columns.tolist())
+
+# para el partido elegido: ¿qué selecciones aparecen en los eventos?
+st.write(datos["seleccion_evento"].value_counts())
+st.write(partidos_grafico[partidos_grafico["etiqueta_partido"] == partido_elegido])
+
+
 # MAPA DE CALOR
 st.subheader("Mapa de calor: densidad de eventos en los partidos")
 datos_calor = eventos.merge(partidos[["index_partido","ronda"]],on="index_partido",how="left").copy()

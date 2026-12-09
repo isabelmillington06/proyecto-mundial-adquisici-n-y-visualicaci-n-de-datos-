@@ -156,3 +156,7 @@ for i in range(n):
 ## El Mundial de 2026 amplió el número de selecciones; a raíz de los datos indicados debajo de los Mundiales previos
 ## ¿ha habido algún impacto en la distribución de los jugadores en las ligas? 
 print(f"Mundial: 2026, Jugadores totales: {len(jugadores_nacimiento)}, Jugadores liga:{int(jugadores_nacimiento["Grandes_ligas"].sum())}")
+## Aquí vemos que hay 1248 jugadores totales en el mundial de 2026 y 485 que son jugadores de las Grandes Ligas
+## En los dos ultimos mundiales; 2022 y 2018, el porcentaje de jugadores que eran de las grandes ligas era de un 50% más o menos.
+## Ahora que se han ampliado el número de selecciones y, por lo tanto, el número de jugadores el porcentaje de jugadores de grandes ligas ha bajado a un 39%
+## Con esto podemos concluir que sí que ha habido un impacto en la distribución de los jugadores en las ligas ya que ha bajado un 10%

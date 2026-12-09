@@ -2,15 +2,15 @@ import requests
 import pandas as pd
 import matplotlib.pyplot as plt
 import re
-
+import time
 
 HEADERS = {"X-Auth-Token": "d703e9275efc44d29f438b56fd38bd74"} 
 sesion = requests.Session()
 sesion.headers.update(HEADERS)
 
-URL = "https://api.football-data.org/v4/competitions/WC/teams"
+URL = "https://api.football-data.org/v4/competitions/"
 
-r = sesion.get(URL, params= {"season" :2026})
+r = sesion.get(f"{URL}WC/teams", params= {"season" :2026})
 r.raise_for_status()
 
 if r.status_code != 200:
@@ -28,7 +28,7 @@ if r.status_code == 200:
     rows = []
     for team in datos["teams"]:
         for p in team["squad"]:
-            fila = {"seleccion": team["name"], "jugador": p["name"], "nacimiento": p["dateOfBirth"]}
+            fila = {"id":p["id"],"seleccion": team["name"], "jugador": p["name"], "nacimiento": p["dateOfBirth"]}
             rows.append(fila)
 
     jugadores_nacimiento = pd.DataFrame(rows)
@@ -87,4 +87,71 @@ plt.show()
 ## Por esto van a avanzar más dentro de su categoria y van a tener más oportunidades. 
 
 
-## 4) 
+## 4) Utilice los datos de las APIs mencionadas para extraer los jugadores que juegan en esas ligas y comprobar cuántos de ellos han disputado el Mundial 2026.  
+## Analice cuáles son las ligas más representadas y, para cada selección, la distribución de sus jugadores entre esas ligas y cualquier otra. ¿Qué conclusiones puede obtener?
+
+LIGAS = {"PL":"Premier League","PD": "LaLiga", "BL1": "Bundesliga","SA": "Serie A", "FL1": "Ligue 1"}
+
+rows = []
+## aquí lo que hacemos es crear un dataframe con el identificador de cad ajugadore de las ligas para luego hacer merge con el datafrmae que hemos creado antes
+for codigo, nombre in LIGAS.items():
+    r = sesion.get(f"{URL}{codigo}/teams", params = {"season": 2025}) ## cogemos la temporada previa al mundial
+    r.raise_for_status()
+    datos = r.json()
+    for club in datos["teams"]:
+        for p in club["squad"]: 
+            row = {"id": p["id"], "club":club["name"], "liga":nombre}
+            rows.append(row)
+
+ligas = pd.DataFrame(rows).drop_duplicates("id") ## lo convertimos en tipo dataframe y eliminamos los duplicados
+print(ligas)
+
+print(ligas["liga"].value_counts())
+
+jugadores_nacimiento = jugadores_nacimiento.merge(ligas, on="id", how="left")
+jugadores_nacimiento["liga"] = jugadores_nacimiento["liga"].fillna("Otras")## para los jugadores que no vienen de las top5 ligas poner su vlaor de liga como 'Otras'
+jugadores_nacimiento["Grandes_ligas"] = jugadores_nacimiento["liga"] != 'Otras' ## añadimos otra columna con un vlaor booleano que nos indica si un jugador pertence a una liga que está en la sGrandes ligas
+
+print("Jugadores totales:", len(jugadores_nacimiento)) ## número de jugadores en el mundial
+print("En las 5 grandes:", jugadores_nacimiento["Grandes_ligas"].sum()) ## núemro de jugadores que ha jugado en el mundial Y estan en una liga 'Grnade'
+
+## Las ligas más representadas en el mundial 
+ranking = jugadores_nacimiento["liga"].value_counts() ## número de jugadores por liga 
+
+fig, ax = plt.subplots(figsize=(10, 6))
+barras = ax.bar(ranking.index, ranking.values, color="red")
+ax.bar_label(barras)
+ax.set_title("Jugadores del Mundial 2026 por liga")
+ax.set_ylabel("Nº de jugadores")
+plt.xticks(rotation=30)
+plt.tight_layout()
+plt.show()
+
+## Viendo el gráfico de barras vemos qu, de las Grandes ligas, la más representada es la Premier League, 
+## luego la Bundesliga, luego con casi igual representacion La Liga y Ligue1, en ultimo tenemos la Serie A.
+
+
+## La distribución de los jugadores entre las top 5 ligas y Otra por selección 
+
+selecciones = sorted(jugadores_nacimiento["seleccion"].unique())
+n = len(selecciones)
+columnas = len(LIGAS)
+
+for i in range(n): 
+    nombre = selecciones[i]
+    grupo = jugadores_nacimiento[jugadores_nacimiento["seleccion"]==nombre] ## usamos el dataframe reducido de solo esa seleccion
+    conteo = grupo["liga"].value_counts()
+
+    plt.figure(figsize=(8, 5))
+    plt.bar(LIGAS.values(), conteo.values)
+    plt.title(nombre)
+    plt.xlabel("Liga")
+    plt.ylabel("Nº de jugadores")
+    plt.xticks(rotation=30)
+    plt.tight_layout()
+    plt.show()
+
+
+## El Mundial de 2026 amplió el número de selecciones; a raíz de los datos indicados debajo de los Mundiales previos
+## ¿ha habido algún impacto en la distribución de los jugadores en las ligas? 
+print(f"Mundial: 2026, Jugadores totales: {len(jugadores_nacimiento)}, Jugadores liga:{int(jugadores_nacimiento["Grandes_ligas"].sum())}")

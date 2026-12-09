@@ -136,14 +136,15 @@ plt.show()
 selecciones = sorted(jugadores_nacimiento["seleccion"].unique())
 n = len(selecciones)
 columnas = len(LIGAS)
+ligas = list(LIGAS.values()) +  ["Otras"]
 
 for i in range(n): 
     nombre = selecciones[i]
     grupo = jugadores_nacimiento[jugadores_nacimiento["seleccion"]==nombre] ## usamos el dataframe reducido de solo esa seleccion
-    conteo = grupo["liga"].value_counts()
+    conteo = grupo["liga"].value_counts().reindex(ligas, fill_value=0)
 
     plt.figure(figsize=(8, 5))
-    plt.bar(LIGAS.values(), conteo.values)
+    plt.bar(ligas, conteo.values)
     plt.title(nombre)
     plt.xlabel("Liga")
     plt.ylabel("Nº de jugadores")

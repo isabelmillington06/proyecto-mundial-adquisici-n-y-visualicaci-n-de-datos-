@@ -174,8 +174,6 @@ print(f"Mundial: 2026, Jugadores totales: {len(jugadores_nacimiento)}, Jugadores
 ## Ahora que se han ampliado el número de selecciones y, por lo tanto, el número de jugadores el porcentaje de jugadores de grandes ligas ha bajado a un 39%
 ## Con esto podemos concluir que sí que ha habido un impacto en la distribución de los jugadores en las ligas ya que ha bajado un 10%
 
-<<<<<<< HEAD
-=======
 
 # EJERCICIO 5
 
@@ -356,4 +354,3 @@ else:
     fig.update_layout(height=600, margin=dict(l=0, r=0, t=0, b=0))
     st.plotly_chart(fig, use_container_width=True)
     st.dataframe(datos[["estadio", "ciudad", "partidos", "goles"]], hide_index=True)
->>>>>>> ae2a9a937cc1043a5e9c4edc612236a8da2f1b0e
